@@ -71,124 +71,6 @@ $$('.cd').forEach((el, i) => el.style.setProperty('--i', i));
 $$('.cd-num').forEach((el, i) => el.style.setProperty('--i', i));
 
 /* =========================================================
-   ROSES: procedurally drawn SVG roses, seeded so they never jump
-   ========================================================= */
-const NS = 'http://www.w3.org/2000/svg';
-function rng(seed) { return () => ((seed = (seed * 16807) % 2147483647) - 1) / 2147483646; }
-
-const PALETTES = [
-  ['#3e020c', '#8e0c22', '#d23a52'],
-  ['#4a0510', '#a5142c', '#e2546a'],
-  ['#33020a', '#760a1c', '#bd2a42'],
-  ['#52061a', '#b01c38', '#ef6b80'],
-];
-
-function buildDefs() {
-  const svg = document.createElementNS(NS, 'svg');
-  svg.setAttribute('width', 0); svg.setAttribute('height', 0);
-  svg.style.position = 'absolute';
-  let html = '<defs>';
-  PALETTES.forEach((p, i) => {
-    html += `<radialGradient id="rg${i}" cx="0" cy="0" r="50" gradientUnits="userSpaceOnUse">
-      <stop offset="0" stop-color="${p[0]}"/><stop offset=".55" stop-color="${p[1]}"/><stop offset="1" stop-color="${p[2]}"/></radialGradient>`;
-    html += `<radialGradient id="rgm${i}" cx="0" cy="0" r="30" gradientUnits="userSpaceOnUse">
-      <stop offset="0" stop-color="#22000a"/><stop offset=".6" stop-color="${p[0]}"/><stop offset="1" stop-color="${p[2]}"/></radialGradient>`;
-    html += `<radialGradient id="rgi${i}" cx="0" cy="0" r="22" gradientUnits="userSpaceOnUse">
-      <stop offset="0" stop-color="#1e0006"/><stop offset=".7" stop-color="${p[0]}"/><stop offset="1" stop-color="${p[1]}"/></radialGradient>`;
-    const petal = (r, rot) =>
-      `<path transform="rotate(${rot})" d="M0,0 C${-.62 * r},${-.22 * r} ${-.74 * r},${-.96 * r} 0,${-r} C${.74 * r},${-.96 * r} ${.62 * r},${-.22 * r} 0,0Z"/>`;
-    let g = `<symbol id="rose${i}" viewBox="-50 -50 100 100">`;
-    const layers = [[7, 49, 0, `url(#rg${i})`], [6, 42, 26, `url(#rg${i})`], [6, 35, 8, `url(#rg${i})`], [5, 28, 40, `url(#rgm${i})`], [5, 21, 14, `url(#rgi${i})`], [4, 14, 60, `url(#rgi${i})`]];
-    layers.forEach(([n, r, off, fill]) => {
-      g += `<g fill="${fill}" stroke="rgba(40,0,8,.45)" stroke-width=".7">`;
-      for (let k = 0; k < n; k++) g += petal(r, off + k * 360 / n + (k % 2) * 7);
-      g += '</g>';
-    });
-    g += `<path d="M-5,2 C-6,-6 5,-7 6,0 C6,5 -1,7 -3,2 C-4,-1 1,-3 2,0" fill="none" stroke="#1e0006" stroke-width="1.8" stroke-linecap="round"/>`;
-    g += `<path d="M-30,-24 C-14,-40 16,-40 32,-22" fill="none" stroke="${p[2]}" stroke-opacity=".45" stroke-width="1.6" stroke-linecap="round"/>`;
-    g += '</symbol>';
-    html += g;
-  });
-  html += `<symbol id="leaf" viewBox="-10 -30 20 60"><path d="M0,-30 C12,-14 10,14 0,30 C-10,14 -12,-14 0,-30Z" fill="#2c0710"/><path d="M0,-26 V26" stroke="#4d0d1a" stroke-width="1"/></symbol>`;
-  html += `<symbol id="bud" viewBox="-12 -12 24 24"><circle r="11" fill="url(#rg2)"/><path d="M-6,2 C-4,-8 6,-8 6,2" fill="none" stroke="#2a0108" stroke-width="1.2"/></symbol>`;
-  html += `<symbol id="petal" viewBox="-10 -12 20 24"><path d="M0,-11 C9,-7 7,8 0,11 C-7,8 -9,-7 0,-11Z" fill="#a3142b"/></symbol>`;
-  html += '</defs>';
-  svg.innerHTML = html;
-  document.body.prepend(svg);
-}
-
-function place(svg, items) {
-  // draw back-to-front: leaves first, then roses by size
-  const frag = document.createDocumentFragment();
-  items.sort((a, b) => a.z - b.z).forEach(it => {
-    const u = document.createElementNS(NS, 'use');
-    u.setAttribute('href', '#' + it.id);
-    u.setAttribute('x', -it.r); u.setAttribute('y', -it.r);
-    u.setAttribute('width', it.r * 2); u.setAttribute('height', it.r * 2);
-    u.setAttribute('transform', `translate(${it.x.toFixed(1)} ${it.y.toFixed(1)}) rotate(${it.rot.toFixed(0)})`);
-    frag.appendChild(u);
-  });
-  svg.appendChild(frag);
-}
-
-function cluster(svg, kind, seed) {
-  const R = rng(seed);
-  const items = [];
-  const add = (x, y, r, type = 'rose') => {
-    if (type === 'rose') items.push({ id: 'rose' + Math.floor(R() * PALETTES.length), x, y, r, rot: R() * 360, z: 10 + r + R() * 6 });
-    else if (type === 'leaf') items.push({ id: 'leaf', x, y, r, rot: R() * 360, z: R() * 2 });
-    else if (type === 'bud') items.push({ id: 'bud', x, y, r, rot: R() * 360, z: 5 });
-    else items.push({ id: 'petal', x, y, r, rot: R() * 360, z: 60 });
-  };
-  let vb, par;
-  if (kind === 'top' || kind === 'bottom') {
-    vb = [0, 0, 520, 180]; par = kind === 'top' ? 'xMidYMin slice' : 'xMidYMax slice';
-    for (let i = 0; i < 140; i++) {
-      const x = R() * 540 - 10;
-      const depth = Math.pow(R(), 2.2);
-      const sag = 26 * Math.sin((x / 520) * Math.PI);   // garland dips slightly in the middle
-      const y = depth * (110 + sag * 1.2) - 10;
-      const r = 16 + (1 - depth) * 16 + R() * 6;
-      add(x, y, r);
-      if (R() < .35) add(x + (R() - .5) * 40, y + (R() - .5) * 30, 12 + R() * 8, 'leaf');
-    }
-    for (let i = 0; i < 18; i++) add(R() * 520, 100 + R() * 70, 4 + R() * 4, R() < .5 ? 'bud' : 'petal');
-    if (kind === 'bottom') items.forEach(it => { it.y = 180 - it.y; });
-  } else if (kind === 'corner') {
-    vb = [0, 0, 220, 200]; par = 'xMinYMax meet';
-    for (let i = 0; i < 46; i++) {
-      const a = R() * Math.PI / 2, d = Math.pow(R(), .8) * 190;
-      const x = Math.cos(a) * d, y = 200 - Math.sin(a) * d;
-      const r = 26 - d / 10 + R() * 6;
-      add(x, y, Math.max(9, r));
-      if (R() < .4) add(x + 14, y - 10, 12, 'leaf');
-    }
-    for (let i = 0; i < 6; i++) add(60 + R() * 140, 60 + R() * 120, 4 + R() * 3, 'petal');
-  } else if (kind === 'wall') {
-    vb = [0, 0, 300, 1000]; par = 'xMaxYMid slice';
-    for (let i = 0; i < 150; i++) {
-      const y = R() * 1040 - 20;
-      const edge = 250 + Math.sin(y / 70) * 26 + Math.sin(y / 23) * 10; // ragged inner edge
-      const x = R() * edge;
-      const r = 24 + R() * 18;
-      add(x, y, r);
-      if (R() < .3) add(x + 20, y + 10, 16, 'leaf');
-    }
-    for (let i = 0; i < 22; i++) {
-      const y = R() * 1000;
-      add(270 + R() * 30, y, 5 + R() * 4, R() < .5 ? 'bud' : 'petal');
-    }
-    svg.setAttribute('preserveAspectRatio', par);
-  }
-  svg.setAttribute('viewBox', vb.join(' '));
-  svg.setAttribute('preserveAspectRatio', par);
-  place(svg, items);
-}
-
-buildDefs();
-$$('[data-cluster]').forEach((svg, i) => cluster(svg, svg.dataset.cluster, 1234 + i * 977));
-
-/* =========================================================
    FALLING PETALS (canvas, pre-rendered sprites)
    ========================================================= */
 const Petals = (() => {
@@ -218,7 +100,7 @@ const Petals = (() => {
     return s;
   })();
   function resize() {
-    dpr = Math.min(2, devicePixelRatio || 1);
+    dpr = Math.min(1.5, devicePixelRatio || 1);
     W = innerWidth; H = innerHeight;
     cv.width = W * dpr; cv.height = H * dpr;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -241,7 +123,6 @@ const Petals = (() => {
     wind *= Math.pow(.04, dt);
     ctx.clearRect(0, 0, W, H);
     // gold glints
-    ctx.globalCompositeOperation = 'lighter';
     for (const s of sparks) {
       s.ph += dt * s.sp; s.y += s.dy * dt - wind * .15 * dt;
       if (s.y < -20) { s.y = H + 10; s.x = Math.random() * W; }
@@ -251,37 +132,36 @@ const Petals = (() => {
       const z = s.s * (.6 + a * .6);
       ctx.drawImage(glint, s.x - z, s.y - z, z * 2, z * 2);
     }
-    ctx.globalCompositeOperation = 'source-over';
     for (const p of list) {
       p.ph += dt * p.sw; p.flip += dt * (p.vf + Math.abs(wind) * .004); p.rot += dt * p.vr;
       p.kx *= Math.pow(.25, dt); p.ky *= Math.pow(.25, dt);
       p.y += (p.vy + p.ky - wind * .5) * dt;
       p.x += (p.vx + p.kx + Math.sin(p.ph) * 22 + wind * .12) * dt;
       if (p.y > H + 40 || p.y < -H || p.x < -80 || p.x > W + 80) Object.assign(p, spawn(true), { y: -30 });
-      ctx.save();
       ctx.globalAlpha = p.a;
-      ctx.translate(p.x, p.y); ctx.rotate(p.rot); ctx.scale(Math.cos(p.flip) * .9 + .1 * Math.sign(Math.cos(p.flip) || 1), 1);
+      const c = Math.cos(p.rot), s = Math.sin(p.rot), fx = Math.cos(p.flip) * .9 + .1 * Math.sign(Math.cos(p.flip) || 1);
+      ctx.setTransform(dpr * c * fx, dpr * s * fx, -dpr * s, dpr * c, dpr * p.x, dpr * p.y);
       ctx.drawImage(p.img, -p.s, -p.s * 1.18, p.s * 2, p.s * 2.36);
-      ctx.restore();
     }
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.globalAlpha = 1;
     requestAnimationFrame(frame);
   }
   function start(burst) {
     resize();
-    const n = reduced ? 8 : Math.round(clamp(W * H / 26000, 14, 34));
+    const n = reduced ? 8 : Math.round(clamp(W * H / 30000, 12, 26));
     list = Array.from({ length: n }, (_, i) => spawn(burst ? true : i % 2));
-    sparks = reduced ? [] : Array.from({ length: Math.round(clamp(W * H / 40000, 8, 22)) }, spark);
+    sparks = reduced ? [] : Array.from({ length: Math.round(clamp(W * H / 50000, 6, 14)) }, spark);
     running = true; last = performance.now(); requestAnimationFrame(frame);
   }
   // petals explode out of the seal
-  function burst(x, y, n = 46) {
+  function burst(x, y, n = 34) {
     if (reduced) return;
     for (let i = 0; i < n; i++) {
       const p = spawn(false), a = Math.random() * Math.PI * 2, v = 260 + Math.random() * 520;
       Object.assign(p, { x, y, kx: Math.cos(a) * v, ky: Math.sin(a) * v - 120, s: 8 + Math.random() * 10, vr: (Math.random() - .5) * 8 });
       list.push(p);
     }
-    setTimeout(() => { list.splice(0, Math.max(0, list.length - Math.round(clamp(W * H / 26000, 14, 34)))); }, 9000);
+    setTimeout(() => { list.splice(0, Math.max(0, list.length - Math.round(clamp(W * H / 30000, 12, 26)))); }, 9000);
   }
   addEventListener('resize', () => running && resize());
   document.addEventListener('visibilitychange', () => {
@@ -534,28 +414,3 @@ if (params.has('open') || params.has('y')) {
   }
 }
 onScroll();
-
-/* =========================================================
-   SILKY WHEEL SCROLLING (desktop mice only; touch stays native)
-   ========================================================= */
-(function smoothWheel() {
-  if (reduced || !matchMedia('(pointer:fine)').matches) return;
-  let target = scrollY, cur = scrollY, active = false;
-  document.documentElement.style.scrollBehavior = 'auto';
-  const maxY = () => document.documentElement.scrollHeight - innerHeight;
-  function loop() {
-    cur += (target - cur) * .085;
-    if (Math.abs(target - cur) < .4) { cur = target; active = false; }
-    scrollTo(0, cur);
-    if (active) requestAnimationFrame(loop);
-  }
-  addEventListener('wheel', e => {
-    if (e.ctrlKey || document.body.classList.contains('locked')) return;
-    e.preventDefault();
-    const d = e.deltaMode === 1 ? e.deltaY * 32 : e.deltaMode === 2 ? e.deltaY * innerHeight : e.deltaY;
-    if (!active) { target = cur = scrollY; }
-    target = clamp(target + d, 0, maxY());
-    if (!active) { active = true; requestAnimationFrame(loop); }
-  }, { passive: false });
-  addEventListener('scroll', () => { if (!active) target = cur = scrollY; }, { passive: true });
-})();

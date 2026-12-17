@@ -52,11 +52,11 @@ section{position:relative;z-index:2}
 
 /* ---------- reveal ---------- */
 .reveal{
-  opacity:0;transform:translate3d(0,26px,0);filter:blur(6px);
-  transition:opacity 1.2s var(--ease),transform 1.2s var(--ease),filter 1.2s var(--ease);
-  transition-delay:var(--d,0s);will-change:opacity,transform;
+  opacity:0;transform:translate3d(0,26px,0);
+  transition:opacity 1.2s var(--ease),transform 1.2s var(--ease);
+  transition-delay:var(--d,0s);
 }
-.reveal.in{opacity:1;transform:none;filter:none}
+.reveal.in{opacity:1;transform:none}
 
 /* ---------- common type ---------- */
 .kicker{
@@ -74,9 +74,9 @@ section{position:relative;z-index:2}
 
 /* ---------- HERO ---------- */
 .hero{min-height:100svh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:150px 28px 210px;text-align:center}
-.garland{position:absolute;pointer-events:none;overflow:visible}
-.garland-top{top:-30px;left:-20px;width:calc(100% + 40px);height:170px;z-index:3}
-.garland-bl{left:-40px;bottom:-30px;width:220px;height:200px;z-index:3}
+.garland{position:absolute;pointer-events:none;user-select:none;-webkit-user-drag:none}
+.garland-top{top:-30px;left:-20px;width:calc(100% + 40px);height:170px;z-index:3;object-fit:cover;object-position:50% 0}
+.garland-bl{left:-40px;bottom:-30px;width:220px;height:200px;z-index:3;object-fit:contain;object-position:0 100%}
 .hero-body{position:relative;z-index:4}
 .bismillah{font-family:var(--arabic);font-size:34px;color:var(--maroon);line-height:1.6;margin-bottom:10px}
 .label-box{
@@ -99,7 +99,7 @@ section{position:relative;z-index:2}
 .curtain{height:165svh}
 .curtain + .block{padding-top:10px}
 .curtain-sticky{position:sticky;top:0;height:100svh;overflow:hidden;display:flex;align-items:center;justify-content:center}
-.wall{position:absolute;top:-6%;height:112%;width:62%;z-index:3;will-change:transform;overflow:visible}
+.wall{position:absolute;top:-6%;height:112%;width:62%;z-index:3;will-change:transform;object-fit:cover;object-position:100% 50%;pointer-events:none;backface-visibility:hidden}
 .wall-l{left:-6%}
 .wall-r{right:-6%;transform:scaleX(-1)}
 .curtain-reveal{position:relative;z-index:2;text-align:center;padding:0 30px;will-change:transform,opacity}
@@ -117,7 +117,7 @@ section{position:relative;z-index:2}
   background:linear-gradient(180deg,rgba(255,255,255,.78),rgba(255,246,245,.6));
   border:1px solid rgba(163,20,43,.14);
   box-shadow:0 20px 50px -24px rgba(90,7,22,.35),inset 0 1px 0 #fff;
-  backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
+  
 }
 .countdown{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:6px}
 .cd{display:flex;flex-direction:column;align-items:center;gap:8px}
@@ -157,7 +157,7 @@ section{position:relative;z-index:2}
 .venue-title{font-family:var(--script);font-weight:400;font-size:46px;color:var(--wine);line-height:1.1}
 .venue-sub{font-family:var(--caps);font-size:11px;letter-spacing:.26em;color:var(--muted);text-transform:uppercase;margin:6px 0 18px}
 .map{border-radius:16px;overflow:hidden;border:1px solid rgba(163,20,43,.2);box-shadow:0 20px 40px -22px rgba(90,7,22,.55);height:230px;background:#f3e3e4}
-.map iframe{width:100%;height:100%;border:0;filter:saturate(.85) sepia(.12)}
+.map iframe{width:100%;height:100%;border:0}
 .actions{display:flex;gap:10px;justify-content:center;margin-top:16px;flex-wrap:wrap}
 .btn{
   display:inline-flex;align-items:center;gap:8px;padding:12px 18px;border-radius:999px;
@@ -173,7 +173,7 @@ section{position:relative;z-index:2}
 
 /* closing */
 .closing{min-height:78svh;display:flex;align-items:center;justify-content:center;padding:40px 26px 200px;text-align:center}
-.garland-bottom{bottom:-30px;left:-20px;width:calc(100% + 40px);height:190px;z-index:3}
+.garland-bottom{bottom:-30px;left:-20px;width:calc(100% + 40px);height:190px;z-index:3;object-fit:cover;object-position:50% 100%}
 .closing-body{position:relative;z-index:4}
 .sign{font-family:var(--script);font-size:36px;color:var(--rose);margin-top:20px}
 .family{font-family:var(--caps);letter-spacing:.14em;font-size:11.5px;line-height:1.7;color:var(--wine);text-transform:uppercase;margin-top:4px}
@@ -262,23 +262,20 @@ section{position:relative;z-index:2}
 /* =================== MOTION LAYER =================== */
 /* letter-by-letter text */
 .split .w{display:inline-block;white-space:nowrap}
-.split .ch{display:inline-block;opacity:0;transform:translate3d(0,.45em,0) rotate(6deg) scale(.9);filter:blur(8px);
-  transition:opacity .9s var(--ease),transform 1.1s var(--ease),filter .9s var(--ease);transition-delay:calc(var(--b,0s) + var(--i) * 42ms)}
-.split.go .ch{opacity:1;transform:none;filter:none}
+.split .ch{display:inline-block;opacity:0;transform:translate3d(0,.45em,0) rotate(6deg) scale(.9);
+  transition:opacity .9s var(--ease),transform 1.1s var(--ease);transition-delay:calc(var(--b,0s) + var(--i) * 42ms)}
+.split.go .ch{opacity:1;transform:none}
 .names .amp{display:block}
-.names.go .amp{animation:ampGlow 4s ease-in-out 2.4s infinite}
 @keyframes ampGlow{50%{text-shadow:0 0 18px rgba(217,181,108,.9),0 0 2px rgba(255,255,255,.8)}}
 
 /* garlands breathe & sway */
-.garland-top{transform-origin:50% 0;animation:sway 9s ease-in-out infinite}
+.garland-top{transform-origin:50% 0;animation:sway 9s ease-in-out infinite;will-change:transform}
 .garland-bottom{transform-origin:50% 100%;animation:sway 10s ease-in-out -3s infinite}
 .garland-bl{transform-origin:0 100%;animation:sway2 8s ease-in-out infinite}
 @keyframes sway{0%,100%{transform:rotate(0) scale(1)}50%{transform:rotate(.6deg) scale(1.015)}}
 @keyframes sway2{0%,100%{transform:rotate(0)}50%{transform:rotate(-1.6deg) scale(1.02)}}
 .opened .couple{animation:coupleFloat 7s ease-in-out 2.5s infinite}
 @keyframes coupleFloat{50%{scale:1.012;rotate:-.4deg}}
-.couple .bride path:first-child{transform-origin:50% 100%;animation:lehenga 5s ease-in-out infinite}
-@keyframes lehenga{50%{transform:skewX(-1.2deg)}}
 
 /* cards rise with scale */
 .card.reveal{transform:translate3d(0,46px,0) scale(.95)}
@@ -296,9 +293,9 @@ section{position:relative;z-index:2}
 .arch-inner{will-change:transform}
 
 /* words of the ayah */
-.ayah .w{display:inline-block;opacity:0;transform:translate3d(0,14px,0);filter:blur(5px);
-  transition:opacity 1s var(--ease),transform 1s var(--ease),filter 1s var(--ease);transition-delay:calc(var(--i) * 110ms)}
-.ayah.in .w{opacity:1;transform:none;filter:none}
+.ayah .w{display:inline-block;opacity:0;transform:translate3d(0,14px,0);
+  transition:opacity 1s var(--ease),transform 1s var(--ease);transition-delay:calc(var(--i) * 110ms)}
+.ayah.in .w{opacity:1;transform:none}
 .ayah.reveal{transform:none;filter:none}
 
 /* buttons shine */
@@ -321,7 +318,7 @@ section{position:relative;z-index:2}
 .cover-inner > *{animation:coverIn 1.4s var(--ease) both}
 .cover-bismillah{animation-delay:.1s!important}.cover-kicker{animation-delay:.35s!important}
 .cover-date{animation-delay:.8s!important}
-@keyframes coverIn{from{opacity:0;transform:translateY(16px);filter:blur(6px)}}
+@keyframes coverIn{from{opacity:0;transform:translateY(16px)}}
 .cover-tap{animation:coverIn 1.4s var(--ease) .6s both,breathe 2.6s ease-in-out 2s infinite!important}
 
 @media (prefers-reduced-motion:reduce){

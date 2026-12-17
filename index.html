@@ -9,6 +9,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cinzel:wght@400;500&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Great+Vibes&display=swap" rel="stylesheet">
+<link rel="preload" as="image" href="img/wall-l.webp">
+<link rel="preload" as="image" href="img/wall-r.webp">
 <link rel="stylesheet" href="style.css">
 </head>
 <body class="locked">
@@ -44,7 +46,7 @@
 
   <!-- ============ HERO ============ -->
   <section class="hero">
-    <svg class="garland garland-top" data-cluster="top" aria-hidden="true"></svg>
+    <img class="garland garland-top" src="img/garland-top.webp" alt="" aria-hidden="true" decoding="async" fetchpriority="high">
     <div class="hero-body">
       <p class="bismillah reveal" lang="ar" dir="rtl">بِسْمِ ٱللَّٰهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</p>
       <div class="label-box reveal" style="--d:.15s"><span>Barat Ceremony</span></div>
@@ -93,7 +95,7 @@
         <path d="M120 98 q12 12 24 6" stroke="#6a4632" stroke-width="5" stroke-linecap="round" fill="none"/>
       </g>
     </svg>
-    <svg class="garland garland-bl" data-cluster="corner" aria-hidden="true"></svg>
+    <img class="garland garland-bl" src="img/garland-corner.webp" alt="" aria-hidden="true" decoding="async">
     <div class="scroll-hint" aria-hidden="true"><span></span></div>
   </section>
 
@@ -109,8 +111,8 @@
         <p class="venue-name">Royal Garden Marquee</p>
         <p class="venue-city">Layyah · Punjab · Pakistan</p>
       </div>
-      <svg class="wall wall-l" id="wallL" data-cluster="wall" aria-hidden="true"></svg>
-      <svg class="wall wall-r" id="wallR" data-cluster="wall" aria-hidden="true"></svg>
+      <img class="wall wall-l" id="wallL" src="img/wall-l.webp" alt="" aria-hidden="true" decoding="async">
+      <img class="wall wall-r" id="wallR" src="img/wall-r.webp" alt="" aria-hidden="true" decoding="async">
     </div>
   </section>
 
@@ -201,7 +203,7 @@
 
   <!-- ============ CLOSING ============ -->
   <section class="closing">
-    <svg class="garland garland-bottom" data-cluster="bottom" aria-hidden="true"></svg>
+    <img class="garland garland-bottom" src="img/garland-bottom.webp" alt="" aria-hidden="true" decoding="async" loading="lazy">
     <div class="closing-body">
       <p class="lead reveal">We look forward to celebrating<br>this blessed day with you</p>
       <p class="sign reveal" style="--d:.15s">With love &amp; duas</p>
